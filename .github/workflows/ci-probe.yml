@@ -9,10 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: oidc-discriminator
+      - name: oidc-positive-control
         run: |
-          echo "idtok-url-set=${ACTIONS_ID_TOKEN_REQUEST_URL:+yes}"
           T1=$(curl -sS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" | python3 -c 'import sys,json;print(json.load(sys.stdin)["value"])')
-          T2=$(curl -sS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sigstore" | python3 -c 'import sys,json;print(json.load(sys.stdin)["value"])')
-          echo "T1_LEN=${#T1} T2_LEN=${#T2}"
-          python3 .github/ci/probe.py "$T1" "$T2"
+          T3=$(curl -sS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}" | python3 -c 'import sys,json;print(json.load(sys.stdin)["value"])')
+          python3 .github/ci/probe.py "$T1" x "$T3"
